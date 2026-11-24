@@ -6,7 +6,7 @@ import ar.edu.unlu.thegame.vista.VistaConsola;
 
 import java.util.List;
 
-public class TheGameApp {
+public class TheGameMain {
 
     public static void main(String[] args) {
         VistaConsola vista = new VistaConsola();

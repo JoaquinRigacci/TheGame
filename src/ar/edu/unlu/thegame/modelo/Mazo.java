@@ -35,4 +35,10 @@ public class Mazo {
     public int cantidadCartas() {
         return this.cartas.size();
     }
+
+    public static interface ObservableJuego {
+        void agregarObservador(ObservadorJuego observador);
+        void quitarObservador(ObservadorJuego observador);
+        void notificar(EventoJuego evento);
+    }
 }

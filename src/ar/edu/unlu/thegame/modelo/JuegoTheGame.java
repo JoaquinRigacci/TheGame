@@ -2,7 +2,7 @@ package ar.edu.unlu.thegame.modelo;
 
 import java.util.*;
 
-public class JuegoTheGame implements Mazo.ObservableJuego {
+public class JuegoTheGame implements ObservableJuego {
 
     // Constantes
     public static final int MINIMO_JUGADORES = 2;

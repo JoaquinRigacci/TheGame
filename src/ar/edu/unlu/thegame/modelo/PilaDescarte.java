@@ -42,7 +42,4 @@ public abstract class PilaDescarte {
         return this.cartas.getLast();
     }
 
-    public int cantidadCartas() {
-        return this.cartas.size();
-    }
 }

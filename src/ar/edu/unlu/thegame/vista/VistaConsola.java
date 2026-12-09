@@ -25,8 +25,7 @@ public class VistaConsola implements Vista {
         System.out.println("THE GAME (Quick and Easy)");
         int cantidad = -1;
         while (cantidad < JuegoTheGame.MINIMO_JUGADORES || cantidad > JuegoTheGame.MAXIMO_JUGADORES) {
-            System.out.println("¿Cuántos jugadores? (" + JuegoTheGame.MINIMO_JUGADORES
-                    + " a " + JuegoTheGame.MAXIMO_JUGADORES + ")");
+            System.out.println("¿Cuántos jugadores? (de 2 a 5)");
             cantidad = this.leerEntero();
         }
 

@@ -48,7 +48,6 @@ public class JuegoTheGame implements ObservableJuego {
     }
 
 
-    // Lógica del juego
     public void iniciarPartida() {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya está en curso.");

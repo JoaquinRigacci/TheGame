@@ -3,13 +3,18 @@ package ar.edu.unlu.thegame.modelo;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class PilaDescarte {
+public class PilaDescarte {
 
     // Atributos
+    private final TipoPila tipo;
     private final List<Carta> cartas;
 
     // Constructor
-    protected PilaDescarte() {
+    public PilaDescarte(TipoPila tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("El tipo de pila no puede ser nulo.");
+        }
+        this.tipo = tipo;
         this.cartas = new ArrayList<>();
     }
 
@@ -18,7 +23,10 @@ public abstract class PilaDescarte {
         if (candidata == null) {
             throw new IllegalArgumentException("La carta candidata no puede ser nula.");
         }
-        return true;
+        if (this.estaVacia()) {
+            return this.tipo.sinTope(candidata);
+        }
+        return this.tipo.admite(candidata, this.getTope());
     }
 
     public void agregarCarta(Carta carta) {
@@ -41,5 +49,4 @@ public abstract class PilaDescarte {
         }
         return this.cartas.getLast();
     }
-
 }

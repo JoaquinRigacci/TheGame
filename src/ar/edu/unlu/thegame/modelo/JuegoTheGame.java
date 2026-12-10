@@ -7,8 +7,6 @@ public class JuegoTheGame implements ObservableJuego {
     // Constantes
     public static final int MINIMO_JUGADORES = 2;
     public static final int MAXIMO_JUGADORES = 5;
-    public static final int MINIMO_CARTAS_POR_TURNO = 1;
-    public static final int MAXIMO_CARTAS_POR_TURNO = 2;
 
     // Atributos
     private final Mazo mazo;
@@ -16,7 +14,7 @@ public class JuegoTheGame implements ObservableJuego {
     private final List<Jugador> jugadores;
     private final List<ObservadorJuego> observadores;
     private int indiceJugadorActual;
-    private int cartasJugadasEnTurno;
+    private Turno turnoActual;
     private boolean partidaEnCurso;
 
     // Constructor
@@ -32,9 +30,9 @@ public class JuegoTheGame implements ObservableJuego {
         this.mazo = new Mazo();
 
         this.pilas = new EnumMap<>(TipoPila.class);
-        this.pilas.put(TipoPila.ASCENDENTE, new PilaAscendente());
-        this.pilas.put(TipoPila.DESCENDENTE, new PilaDescendente());
-
+        for (TipoPila tipo : TipoPila.values()) {
+            this.pilas.put(tipo, new PilaDescarte(tipo));
+        }
 
         this.jugadores = new ArrayList<>();
         for (String nombre : nombres) {
@@ -43,11 +41,10 @@ public class JuegoTheGame implements ObservableJuego {
 
         this.observadores = new ArrayList<>();
         this.indiceJugadorActual = 0;
-        this.cartasJugadasEnTurno = 0;
         this.partidaEnCurso = false;
     }
 
-
+    // Lógica del juego
     public void iniciarPartida() {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya está en curso.");
@@ -55,6 +52,7 @@ public class JuegoTheGame implements ObservableJuego {
         for (Jugador jugador : this.jugadores) {
             this.reponerMano(jugador);
         }
+        this.turnoActual = new Turno(this.jugadorActual());
         this.partidaEnCurso = true;
         this.notificar(EventoJuego.PARTIDA_INICIADA);
         if (this.esDerrota()) {
@@ -64,11 +62,7 @@ public class JuegoTheGame implements ObservableJuego {
 
     public void jugarCarta(int posicion, TipoPila tipo) {
         this.validarPartidaEnCurso();
-        if (this.cartasJugadasEnTurno >= MAXIMO_CARTAS_POR_TURNO) {
-            throw new IllegalStateException("Ya jugaste el máximo de cartas por turno.");
-        }
-        this.jugadorActual().jugarCarta(posicion, this.pila(tipo));
-        this.cartasJugadasEnTurno++;
+        this.turnoActual.jugarCarta(posicion, this.pila(tipo));
         this.notificar(EventoJuego.CARTA_JUGADA);
         if (this.esVictoria()) {
             this.terminarPartida(EventoJuego.VICTORIA);
@@ -77,12 +71,10 @@ public class JuegoTheGame implements ObservableJuego {
 
     public void terminarTurno() {
         this.validarPartidaEnCurso();
-        if (this.cartasJugadasEnTurno < MINIMO_CARTAS_POR_TURNO) {
-            throw new IllegalStateException("Tenes que jugar al menos una carta.");
-        }
-        this.reponerMano(this.jugadorActual());
+        this.turnoActual.finalizar();
+        this.reponerMano(this.turnoActual.getJugador());
         this.avanzarTurno();
-        this.cartasJugadasEnTurno = 0;
+        this.turnoActual = new Turno(this.jugadorActual());
         this.notificar(EventoJuego.CAMBIO_TURNO);
         if (this.esDerrota()) {
             this.terminarPartida(EventoJuego.DERROTA);
@@ -122,7 +114,7 @@ public class JuegoTheGame implements ObservableJuego {
     }
 
 
-    // Getter para la vista
+    // Getters para la vista
     public String getNombreJugadorActual() {
         return this.jugadorActual().getNombre();
     }

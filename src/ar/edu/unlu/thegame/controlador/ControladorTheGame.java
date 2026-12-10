@@ -45,7 +45,7 @@ public class ControladorTheGame implements ObservadorJuego {
 
     public void jugarCarta(int numeroCarta, TipoPila tipo) {
         try {
-            this.juego.jugarCarta(numeroCarta - 1, tipo);
+            this.juego.jugarCarta(this.juego.getNombreJugadorActual(), numeroCarta - 1, tipo);
         } catch (IllegalArgumentException | IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
         }
@@ -53,7 +53,7 @@ public class ControladorTheGame implements ObservadorJuego {
 
     public void terminarTurno() {
         try {
-            this.juego.terminarTurno();
+            this.juego.terminarTurno(this.juego.getNombreJugadorActual());
         } catch (IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
         }

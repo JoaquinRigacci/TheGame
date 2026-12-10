@@ -26,6 +26,10 @@ public class JuegoTheGame implements ObservableJuego {
             throw new IllegalArgumentException("La cantidad de nombres no está en el rango (de " +
                     MINIMO_JUGADORES + " a " + MAXIMO_JUGADORES + " jugadores).");
         }
+        Set<String> nombresSinRepetir = new HashSet<>(nombres);
+        if (nombresSinRepetir.size() < nombres.size()) {
+            throw new IllegalArgumentException("No puede haber dos jugadores con el mismo nombre.");
+        }
 
         this.mazo = new Mazo();
 
@@ -60,8 +64,9 @@ public class JuegoTheGame implements ObservableJuego {
         }
     }
 
-    public void jugarCarta(int posicion, TipoPila tipo) {
+    public void jugarCarta(String nombre, int posicion, TipoPila tipo) {
         this.validarPartidaEnCurso();
+        this.validarTurnoDe(nombre);
         this.turnoActual.jugarCarta(posicion, this.pila(tipo));
         this.notificar(EventoJuego.CARTA_JUGADA);
         if (this.esVictoria()) {
@@ -69,8 +74,9 @@ public class JuegoTheGame implements ObservableJuego {
         }
     }
 
-    public void terminarTurno() {
+    public void terminarTurno(String nombre) {
         this.validarPartidaEnCurso();
+        this.validarTurnoDe(nombre);
         this.turnoActual.finalizar();
         this.reponerMano(this.turnoActual.getJugador());
         this.avanzarTurno();
@@ -135,6 +141,13 @@ public class JuegoTheGame implements ObservableJuego {
         return this.mazo.cantidadCartas();
     }
 
+    public List<Carta> getManoDe(String nombre) {
+        return this.buscarJugador(nombre).getMano();
+    }
+
+    public boolean esTurnoDe(String nombre) {
+        return this.partidaEnCurso && this.turnoActual.getJugador() == this.buscarJugador(nombre);
+    }
 
     // Métodos privados
     private Jugador jugadorActual() {
@@ -191,5 +204,20 @@ public class JuegoTheGame implements ObservableJuego {
     private void terminarPartida(EventoJuego evento) {
         this.partidaEnCurso = false;
         this.notificar(evento);
+    }
+
+    private Jugador buscarJugador(String nombre) {
+        for (Jugador jugador : this.jugadores) {
+            if (jugador.getNombre().equals(nombre)) {
+                return jugador;
+            }
+        }
+        throw new IllegalArgumentException("No existe ningún jugador con ese nombre.");
+    }
+
+    private void validarTurnoDe(String nombre) {
+        if (!this.esTurnoDe(nombre)) {
+            throw new IllegalStateException("No es tu turno.");
+        }
     }
 }

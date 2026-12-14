@@ -11,7 +11,10 @@ public class TheGameMain {
     public static void main(String[] args) {
         VistaConsola vista = new VistaConsola();
         List<String> nombres = vista.pedirNombres();
-        JuegoTheGame juego = new JuegoTheGame(nombres);
+        JuegoTheGame juego = new JuegoTheGame();
+        for (String nombre : nombres) {
+            juego.agregarJugador(nombre);
+        }
         ControladorTheGame controlador = new ControladorTheGame(juego, vista);
         controlador.iniciar();
     }

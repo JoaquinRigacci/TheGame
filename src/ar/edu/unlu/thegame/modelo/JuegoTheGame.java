@@ -18,19 +18,7 @@ public class JuegoTheGame implements ObservableJuego {
     private boolean partidaEnCurso;
 
     // Constructor
-    public JuegoTheGame(List<String> nombres) {
-        if (nombres == null) {
-            throw new IllegalArgumentException("La lista de nombres no puede ser nula.");
-        }
-        if (nombres.size() < MINIMO_JUGADORES || nombres.size() > MAXIMO_JUGADORES) {
-            throw new IllegalArgumentException("La cantidad de nombres no está en el rango (de " +
-                    MINIMO_JUGADORES + " a " + MAXIMO_JUGADORES + " jugadores).");
-        }
-        Set<String> nombresSinRepetir = new HashSet<>(nombres);
-        if (nombresSinRepetir.size() < nombres.size()) {
-            throw new IllegalArgumentException("No puede haber dos jugadores con el mismo nombre.");
-        }
-
+    public JuegoTheGame() {
         this.mazo = new Mazo();
 
         this.pilas = new EnumMap<>(TipoPila.class);
@@ -39,19 +27,33 @@ public class JuegoTheGame implements ObservableJuego {
         }
 
         this.jugadores = new ArrayList<>();
-        for (String nombre : nombres) {
-            this.jugadores.add(new Jugador(nombre));
-        }
-
         this.observadores = new ArrayList<>();
         this.indiceJugadorActual = 0;
         this.partidaEnCurso = false;
     }
 
     // Lógica del juego
+    public void agregarJugador(String nombre) {
+        if (this.partidaEnCurso) {
+            throw new IllegalStateException("La partida ya empezó.");
+        }
+        if (this.jugadores.size() >= MAXIMO_JUGADORES) {
+            throw new IllegalStateException("La partida ya completó la cantidad máxima de jugadores (" + MAXIMO_JUGADORES + ").");
+        }
+        if (this.existeJugador(nombre)) {
+            throw new IllegalArgumentException("Ya hay un jugador con ese nombre.");
+        }
+
+        this.jugadores.add(new Jugador(nombre));
+        this.notificar(EventoJuego.JUGADOR_UNIDO);
+    }
+
     public void iniciarPartida() {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya está en curso.");
+        }
+        if (this.jugadores.size() < MINIMO_JUGADORES) {
+            throw new IllegalStateException("Se necesitan al menos " + MINIMO_JUGADORES + " jugadores.");
         }
         for (Jugador jugador : this.jugadores) {
             this.reponerMano(jugador);
@@ -149,6 +151,14 @@ public class JuegoTheGame implements ObservableJuego {
         return this.partidaEnCurso && this.turnoActual.getJugador() == this.buscarJugador(nombre);
     }
 
+    public List<String> getNombresJugadores() {
+        List<String> nombres = new ArrayList<>();
+        for (Jugador jugador : this.jugadores) {
+            nombres.add(jugador.getNombre());
+        }
+        return nombres;
+    }
+
     // Métodos privados
     private Jugador jugadorActual() {
         return this.jugadores.get(this.indiceJugadorActual);
@@ -213,6 +223,15 @@ public class JuegoTheGame implements ObservableJuego {
             }
         }
         throw new IllegalArgumentException("No existe ningún jugador con ese nombre.");
+    }
+
+    private boolean existeJugador(String nombre) {
+        for (Jugador jugador : this.jugadores) {
+            if (jugador.getNombre().equals(nombre)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void validarTurnoDe(String nombre) {

@@ -9,4 +9,5 @@ public interface Vista {
     void mostrarError(String mensaje);
     void mostrarVictoria();
     void mostrarDerrota();
+    void mostrarSalaDeEspera();
 }

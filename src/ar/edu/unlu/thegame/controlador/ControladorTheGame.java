@@ -3,6 +3,7 @@ package ar.edu.unlu.thegame.controlador;
 import ar.edu.unlu.thegame.modelo.*;
 import ar.edu.unlu.thegame.vista.Vista;
 
+import java.util.Collections;
 import java.util.List;
 
 public class ControladorTheGame implements ObservadorJuego {
@@ -10,6 +11,7 @@ public class ControladorTheGame implements ObservadorJuego {
     // Atributos
     private final JuegoTheGame juego;
     private final Vista vista;
+    private String nombreJugador;
 
     // Constructor
     public ControladorTheGame(JuegoTheGame juego, Vista vista) {
@@ -27,13 +29,13 @@ public class ControladorTheGame implements ObservadorJuego {
 
     // Métodos
     public void iniciar() {
-        this.juego.iniciarPartida();
         this.vista.iniciar();
     }
 
     @Override
     public void actualizar(EventoJuego evento) {
         switch (evento) {
+            case JUGADOR_UNIDO -> this.vista.mostrarSalaDeEspera();
             case PARTIDA_INICIADA, CARTA_JUGADA, CAMBIO_TURNO -> this.vista.mostrarEstado();
             case VICTORIA -> this.vista.mostrarVictoria();
             case DERROTA -> {
@@ -45,7 +47,7 @@ public class ControladorTheGame implements ObservadorJuego {
 
     public void jugarCarta(int numeroCarta, TipoPila tipo) {
         try {
-            this.juego.jugarCarta(this.juego.getNombreJugadorActual(), numeroCarta - 1, tipo);
+            this.juego.jugarCarta(this.nombreJugador, numeroCarta - 1, tipo);
         } catch (IllegalArgumentException | IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
         }
@@ -53,7 +55,24 @@ public class ControladorTheGame implements ObservadorJuego {
 
     public void terminarTurno() {
         try {
-            this.juego.terminarTurno(this.juego.getNombreJugadorActual());
+            this.juego.terminarTurno(this.nombreJugador);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            this.vista.mostrarError(e.getMessage());
+        }
+    }
+
+    public void unirse(String nombre) {
+        try {
+            this.juego.agregarJugador(nombre);
+            this.nombreJugador = nombre;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            this.vista.mostrarError(e.getMessage());
+        }
+    }
+
+    public void iniciarPartida() {
+        try {
+            this.juego.iniciarPartida();
         } catch (IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
         }
@@ -83,5 +102,21 @@ public class ControladorTheGame implements ObservadorJuego {
 
     public boolean estaEnCurso() {
         return this.juego.estaEnCurso();
+    }
+
+    public String getNombreJugador() {
+        return this.nombreJugador;
+    }
+
+    public List<Carta> getMiMano() {
+        return this.juego.getManoDe(this.nombreJugador);
+    }
+
+    public boolean esMiTurno() {
+        return this.juego.esTurnoDe(this.nombreJugador);
+    }
+
+    public List<String> getNombresJugadores() {
+        return this.juego.getNombresJugadores();
     }
 }

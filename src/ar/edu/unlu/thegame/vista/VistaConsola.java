@@ -108,6 +108,11 @@ public class VistaConsola implements Vista {
                 + " no tiene ninguna carta que pueda jugar.");
     }
 
+    @Override
+    public void mostrarSalaDeEspera() {
+        System.out.println("Jugadores en la sala: " + this.controlador.getNombresJugadores());
+    }
+
 
     // Métodos privados
     private int leerEntero() {

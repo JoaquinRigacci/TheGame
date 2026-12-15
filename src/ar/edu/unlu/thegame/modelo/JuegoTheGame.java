@@ -1,8 +1,11 @@
 package ar.edu.unlu.thegame.modelo;
 
+import ar.edu.unlu.rmimvc.observer.ObservableRemoto;
+
+import java.rmi.RemoteException;
 import java.util.*;
 
-public class JuegoTheGame implements ObservableJuego {
+public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
 
     // Constantes
     public static final int MINIMO_JUGADORES = 2;
@@ -12,7 +15,6 @@ public class JuegoTheGame implements ObservableJuego {
     private final Mazo mazo;
     private final Map<TipoPila, PilaDescarte> pilas;
     private final List<Jugador> jugadores;
-    private final List<ObservadorJuego> observadores;
     private int indiceJugadorActual;
     private Turno turnoActual;
     private boolean partidaEnCurso;
@@ -27,13 +29,13 @@ public class JuegoTheGame implements ObservableJuego {
         }
 
         this.jugadores = new ArrayList<>();
-        this.observadores = new ArrayList<>();
         this.indiceJugadorActual = 0;
         this.partidaEnCurso = false;
     }
 
     // Lógica del juego
-    public void agregarJugador(String nombre) {
+    @Override
+    public void agregarJugador(String nombre) throws RemoteException {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya empezó.");
         }
@@ -45,10 +47,11 @@ public class JuegoTheGame implements ObservableJuego {
         }
 
         this.jugadores.add(new Jugador(nombre));
-        this.notificar(EventoJuego.JUGADOR_UNIDO);
+        this.notificarObservadores(EventoJuego.JUGADOR_UNIDO);
     }
 
-    public void iniciarPartida() {
+    @Override
+    public void iniciarPartida() throws RemoteException {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya está en curso.");
         }
@@ -60,104 +63,82 @@ public class JuegoTheGame implements ObservableJuego {
         }
         this.turnoActual = new Turno(this.jugadorActual());
         this.partidaEnCurso = true;
-        this.notificar(EventoJuego.PARTIDA_INICIADA);
+        this.notificarObservadores(EventoJuego.PARTIDA_INICIADA);
         if (this.esDerrota()) {
             this.terminarPartida(EventoJuego.DERROTA);
         }
     }
 
-    public void jugarCarta(String nombre, int posicion, TipoPila tipo) {
+    @Override
+    public void jugarCarta(String nombre, int posicion, TipoPila tipo) throws RemoteException {
         this.validarPartidaEnCurso();
         this.validarTurnoDe(nombre);
         this.turnoActual.jugarCarta(posicion, this.pila(tipo));
-        this.notificar(EventoJuego.CARTA_JUGADA);
+        this.notificarObservadores(EventoJuego.CARTA_JUGADA);
         if (this.esVictoria()) {
             this.terminarPartida(EventoJuego.VICTORIA);
         }
     }
 
-    public void terminarTurno(String nombre) {
+    @Override
+    public void terminarTurno(String nombre) throws RemoteException {
         this.validarPartidaEnCurso();
         this.validarTurnoDe(nombre);
         this.turnoActual.finalizar();
         this.reponerMano(this.turnoActual.getJugador());
         this.avanzarTurno();
         this.turnoActual = new Turno(this.jugadorActual());
-        this.notificar(EventoJuego.CAMBIO_TURNO);
+        this.notificarObservadores(EventoJuego.CAMBIO_TURNO);
         if (this.esDerrota()) {
             this.terminarPartida(EventoJuego.DERROTA);
         }
     }
 
-    public boolean estaEnCurso() {
+    // Getters para la vista
+    @Override
+    public boolean estaEnCurso() throws RemoteException {
         return this.partidaEnCurso;
     }
 
-
-    // Observer
     @Override
-    public void agregarObservador(ObservadorJuego observador) {
-        if (observador == null) {
-            throw new IllegalArgumentException("El observador no puede ser nulo.");
-        }
-        this.observadores.add(observador);
-    }
-
-    @Override
-    public void quitarObservador(ObservadorJuego observador) {
-        if (observador == null) {
-            throw new IllegalArgumentException("El observador no puede ser nulo.");
-        }
-        this.observadores.remove(observador);
-    }
-
-    @Override
-    public void notificar(EventoJuego evento) {
-        if (evento == null) {
-            throw new IllegalArgumentException("El evento no puede ser nulo.");
-        }
-        for (ObservadorJuego observador : this.observadores) {
-            observador.actualizar(evento);
-        }
-    }
-
-
-    // Getters para la vista
-    public String getNombreJugadorActual() {
+    public String getNombreJugadorActual() throws RemoteException {
         return this.jugadorActual().getNombre();
     }
 
-    public List<Carta> getManoJugadorActual() {
-        return this.jugadorActual().getMano();
-    }
-
-    public boolean estaVaciaLaPila(TipoPila tipo) {
-        return this.pila(tipo).estaVacia();
-    }
-
-    public Carta getTopePila(TipoPila tipo) {
-        return this.pila(tipo).getTope();
-    }
-
-    public int cantidadCartasMazo() {
-        return this.mazo.cantidadCartas();
-    }
-
-    public List<Carta> getManoDe(String nombre) {
-        return this.buscarJugador(nombre).getMano();
-    }
-
-    public boolean esTurnoDe(String nombre) {
-        return this.partidaEnCurso && this.turnoActual.getJugador() == this.buscarJugador(nombre);
-    }
-
-    public List<String> getNombresJugadores() {
+    @Override
+    public List<String> getNombresJugadores() throws RemoteException {
         List<String> nombres = new ArrayList<>();
         for (Jugador jugador : this.jugadores) {
             nombres.add(jugador.getNombre());
         }
         return nombres;
     }
+
+    @Override
+    public List<Carta> getManoDe(String nombre) throws RemoteException {
+        return this.buscarJugador(nombre).getMano();
+    }
+
+    @Override
+    public boolean esTurnoDe(String nombre) throws RemoteException {
+        return this.partidaEnCurso && this.turnoActual.getJugador() == this.buscarJugador(nombre);
+    }
+
+    @Override
+    public boolean estaVaciaLaPila(TipoPila tipo) throws RemoteException {
+        return this.pila(tipo).estaVacia();
+    }
+
+    @Override
+    public Carta getTopePila(TipoPila tipo) throws RemoteException {
+        return this.pila(tipo).getTope();
+    }
+
+    @Override
+    public int cantidadCartasMazo() throws RemoteException {
+        return this.mazo.cantidadCartas();
+    }
+
 
     // Métodos privados
     private Jugador jugadorActual() {
@@ -211,9 +192,9 @@ public class JuegoTheGame implements ObservableJuego {
         } while (!this.jugadorActual().tieneCartas());
     }
 
-    private void terminarPartida(EventoJuego evento) {
+    private void terminarPartida(EventoJuego evento) throws RemoteException {
         this.partidaEnCurso = false;
-        this.notificar(evento);
+        this.notificarObservadores(evento);
     }
 
     private Jugador buscarJugador(String nombre) {
@@ -234,7 +215,7 @@ public class JuegoTheGame implements ObservableJuego {
         return false;
     }
 
-    private void validarTurnoDe(String nombre) {
+    private void validarTurnoDe(String nombre) throws RemoteException {
         if (!this.esTurnoDe(nombre)) {
             throw new IllegalStateException("No es tu turno.");
         }

@@ -1,39 +1,43 @@
 package ar.edu.unlu.thegame.controlador;
 
+import ar.edu.unlu.rmimvc.cliente.IControladorRemoto;
+import ar.edu.unlu.rmimvc.observer.IObservableRemoto;
 import ar.edu.unlu.thegame.modelo.*;
 import ar.edu.unlu.thegame.vista.Vista;
 
-import java.util.Collections;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
 import java.util.List;
 
-public class ControladorTheGame implements ObservadorJuego {
+public class ControladorTheGame implements IControladorRemoto {
 
     // Atributos
-    private final JuegoTheGame juego;
+    private IJuegoTheGame juego;
     private final Vista vista;
     private String nombreJugador;
 
     // Constructor
-    public ControladorTheGame(JuegoTheGame juego, Vista vista) {
-        if (juego == null) {
-            throw new IllegalArgumentException("El juego no puede ser nulo.");
-        }
+    public ControladorTheGame(Vista vista) {
         if (vista == null) {
             throw new IllegalArgumentException("La vista no puede ser nula.");
         }
-        this.juego = juego;
         this.vista = vista;
-        this.juego.agregarObservador(this);
         this.vista.setControlador(this);
     }
 
     // Métodos
+    @Override
+    public <T extends IObservableRemoto> void setModeloRemoto(T modeloRemoto) throws RemoteException {
+        this.juego = (IJuegoTheGame) modeloRemoto;
+    }
+
     public void iniciar() {
         this.vista.iniciar();
     }
 
     @Override
-    public void actualizar(EventoJuego evento) {
+    public void actualizar(IObservableRemoto modelo, Object cambio) throws RemoteException {
+        EventoJuego evento = (EventoJuego) cambio;
         switch (evento) {
             case JUGADOR_UNIDO -> this.vista.mostrarSalaDeEspera();
             case PARTIDA_INICIADA, CARTA_JUGADA, CAMBIO_TURNO -> this.vista.mostrarEstado();
@@ -50,6 +54,8 @@ public class ControladorTheGame implements ObservadorJuego {
             this.juego.jugarCarta(this.nombreJugador, numeroCarta - 1, tipo);
         } catch (IllegalArgumentException | IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
         }
     }
 
@@ -58,6 +64,8 @@ public class ControladorTheGame implements ObservadorJuego {
             this.juego.terminarTurno(this.nombreJugador);
         } catch (IllegalArgumentException | IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
         }
     }
 
@@ -67,6 +75,8 @@ public class ControladorTheGame implements ObservadorJuego {
             this.nombreJugador = nombre;
         } catch (IllegalArgumentException | IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
         }
     }
 
@@ -75,33 +85,56 @@ public class ControladorTheGame implements ObservadorJuego {
             this.juego.iniciarPartida();
         } catch (IllegalStateException e) {
             this.vista.mostrarError(e.getMessage());
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
         }
     }
 
 
     // Getters para la vista
     public String getNombreJugadorActual() {
-        return this.juego.getNombreJugadorActual();
-    }
-
-    public List<Carta> getManoJugadorActual() {
-        return this.juego.getManoJugadorActual();
+        try {
+            return this.juego.getNombreJugadorActual();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return "";
+        }
     }
 
     public boolean estaVaciaLaPila(TipoPila tipo) {
-        return this.juego.estaVaciaLaPila(tipo);
+        try {
+            return this.juego.estaVaciaLaPila(tipo);
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return true;
+        }
     }
 
     public Carta getTopePila(TipoPila tipo) {
-        return this.juego.getTopePila(tipo);
+        try {
+            return this.juego.getTopePila(tipo);
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return null;
+        }
     }
 
     public int cantidadCartasMazo() {
-        return this.juego.cantidadCartasMazo();
+        try {
+            return this.juego.cantidadCartasMazo();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return 0;
+        }
     }
 
     public boolean estaEnCurso() {
-        return this.juego.estaEnCurso();
+        try {
+            return this.juego.estaEnCurso();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return false;
+        }
     }
 
     public String getNombreJugador() {
@@ -109,14 +142,35 @@ public class ControladorTheGame implements ObservadorJuego {
     }
 
     public List<Carta> getMiMano() {
-        return this.juego.getManoDe(this.nombreJugador);
+        try {
+            return this.juego.getManoDe(this.nombreJugador);
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return new ArrayList<>();
+        }
     }
 
     public boolean esMiTurno() {
-        return this.juego.esTurnoDe(this.nombreJugador);
+        try {
+            return this.juego.esTurnoDe(this.nombreJugador);
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return false;
+        }
     }
 
     public List<String> getNombresJugadores() {
-        return this.juego.getNombresJugadores();
+        try {
+            return this.juego.getNombresJugadores();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return new ArrayList<>();
+        }
+    }
+
+    // Método privado
+    private void manejarErrorDeRed(RemoteException e) {
+        e.printStackTrace();
+        this.vista.mostrarError("No se pudo comunicar con el servidor.");
     }
 }

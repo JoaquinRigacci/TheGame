@@ -3,6 +3,7 @@ package ar.edu.unlu.thegame.vista;
 import ar.edu.unlu.thegame.controlador.ControladorTheGame;
 import ar.edu.unlu.thegame.modelo.Carta;
 import ar.edu.unlu.thegame.modelo.TipoPila;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Font;
@@ -37,7 +38,7 @@ public class VistaConsolaFX implements Vista {
         this.stage.setScene(new Scene(panel, 700, 500));
         this.stage.setTitle("The Game - Consola");
 
-        this.entrada.setOnAction(e -> this.procesarEntrada()); // e -> ... es una lambda. Exactamente lo mismo que una clase anónima
+        this.entrada.setOnAction(e -> this.procesarEntrada()); // e -> ... es una lambda: equivale a una clase anónima que implementa EventHandler
     }
 
     @Override
@@ -110,7 +111,7 @@ public class VistaConsolaFX implements Vista {
 
     // Métodos privados
     private void escribir(String linea) {
-        this.salida.appendText(linea + "\n");
+        Platform.runLater(() -> this.salida.appendText(linea + "\n"));
     }
 
     private void procesarEntrada() {

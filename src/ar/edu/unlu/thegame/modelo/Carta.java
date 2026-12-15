@@ -1,6 +1,11 @@
 package ar.edu.unlu.thegame.modelo;
 
-public class Carta {
+import java.io.Serializable;
+
+public class Carta implements Serializable {
+
+    // Constante
+    private static final long serialVersionUID = 1L;
 
     // Atributos
     private final int numero;

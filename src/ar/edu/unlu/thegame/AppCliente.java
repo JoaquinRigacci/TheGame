@@ -12,29 +12,47 @@ import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
 import java.util.Optional;
+import ar.edu.unlu.rmimvc.Util;
+import javafx.scene.control.ChoiceDialog;
+import java.util.List;
 
 public class AppCliente extends Application {
 
-    private static final String IP = "127.0.0.1";
-    private static final String IP_SERVIDOR = "127.0.0.1";
-    private static final int PUERTO_SERVIDOR = 8888;
-
     @Override
     public void start(Stage stage) {
-        TextInputDialog dialogo = new TextInputDialog("9001");
-        dialogo.setTitle("The Game");
-        dialogo.setHeaderText("Puerto de este cliente (uno distinto para cada jugador)");
-        Optional<String> respuesta = dialogo.showAndWait();
-        if (respuesta.isEmpty()) {
+        List<String> ips = Util.getIpDisponibles();
+        ChoiceDialog<String> dialogoIp = new ChoiceDialog<>(ips.get(0), ips);
+        dialogoIp.setTitle("The Game");
+        dialogoIp.setHeaderText("IP de este cliente");
+        Optional<String> ip = dialogoIp.showAndWait();
+        if (ip.isEmpty()) {
             Platform.exit();
             return;
         }
-        int puerto = Integer.parseInt(respuesta.get());
+
+        Optional<String> puerto = this.preguntar("Puerto de este cliente (uno distinto para cada jugador)", "9001");
+        if (puerto.isEmpty()) {
+            Platform.exit();
+            return;
+        }
+
+        Optional<String> ipServidor = this.preguntar("IP del servidor", "127.0.0.1");
+        if (ipServidor.isEmpty()) {
+            Platform.exit();
+            return;
+        }
+
+        Optional<String> puertoServidor = this.preguntar("Puerto del servidor", "8888");
+        if (puertoServidor.isEmpty()) {
+            Platform.exit();
+            return;
+        }
 
         VistaConsolaFX vista = new VistaConsolaFX();
         ControladorTheGame controlador = new ControladorTheGame(vista);
 
-        Cliente cliente = new Cliente(IP, puerto, IP_SERVIDOR, PUERTO_SERVIDOR);
+        Cliente cliente = new Cliente(ip.get(), Integer.parseInt(puerto.get()),
+                ipServidor.get(), Integer.parseInt(puertoServidor.get()));
         try {
             cliente.iniciar(controlador);
         } catch (RemoteException | RMIMVCException e) {
@@ -47,7 +65,14 @@ public class AppCliente extends Application {
         controlador.iniciar();
     }
 
-     public static void main(String[] args) {
+    private Optional<String> preguntar(String pregunta, String valorInicial) {
+        TextInputDialog dialogo = new TextInputDialog(valorInicial);
+        dialogo.setTitle("The Game");
+        dialogo.setHeaderText(pregunta);
+        return dialogo.showAndWait();
+    }
+
+    public static void main(String[] args) {
         launch(args);
-     }
+    }
 }

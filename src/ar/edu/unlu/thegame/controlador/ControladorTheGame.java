@@ -90,6 +90,15 @@ public class ControladorTheGame implements IControladorRemoto {
         }
     }
 
+    public void salir() {
+        try {
+            this.juego.removerObservador(this);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+        System.exit(0);
+    }
+
 
     // Getters para la vista
     public String getNombreJugadorActual() {

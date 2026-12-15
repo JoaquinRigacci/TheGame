@@ -39,6 +39,7 @@ public class VistaConsolaFX implements Vista {
         this.stage.setTitle("The Game - Consola");
 
         this.entrada.setOnAction(e -> this.procesarEntrada()); // e -> ... es una lambda: equivale a una clase anónima que implementa EventHandler
+        this.stage.setOnCloseRequest(e -> this.controlador.salir());
     }
 
     @Override

@@ -3,7 +3,9 @@ package ar.edu.unlu.thegame;
 import ar.edu.unlu.rmimvc.RMIMVCException;
 import ar.edu.unlu.rmimvc.cliente.Cliente;
 import ar.edu.unlu.thegame.controlador.ControladorTheGame;
+import ar.edu.unlu.thegame.vista.Vista;
 import ar.edu.unlu.thegame.vista.VistaConsolaFX;
+import ar.edu.unlu.thegame.vista.VistaGrafica;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
@@ -48,7 +50,22 @@ public class AppCliente extends Application {
             return;
         }
 
-        VistaConsolaFX vista = new VistaConsolaFX();
+        ChoiceDialog<String> dialogoVista = new ChoiceDialog<>("Gráfica", "Gráfica", "Consola");
+        dialogoVista.setTitle("The Game");
+        dialogoVista.setHeaderText("¿Qué vista querés usar?");
+        Optional<String> tipoVista = dialogoVista.showAndWait();
+        if (tipoVista.isEmpty()) {
+            Platform.exit();
+            return;
+        }
+
+        Vista vista;
+        if (tipoVista.get().equals("Consola")) {
+            vista = new VistaConsolaFX();
+        } else {
+            vista = new VistaGrafica();
+        }
+
         ControladorTheGame controlador = new ControladorTheGame(vista);
 
         Cliente cliente = new Cliente(ip.get(), Integer.parseInt(puerto.get()),

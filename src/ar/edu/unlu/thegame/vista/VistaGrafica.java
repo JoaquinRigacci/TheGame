@@ -6,21 +6,27 @@ import ar.edu.unlu.thegame.modelo.TipoPila;
 
 import javax.swing.*;
 import javax.swing.border.Border;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
+import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.net.URL;
 import java.util.List;
 import ar.edu.unlu.thegame.modelo.Color;
 
 public class VistaGrafica implements Vista {
 
     // Constantes
+    private static final java.awt.Color COLOR_MESA = new java.awt.Color(205, 170, 125);
+    private static final java.awt.Color COLOR_CARTEL = new java.awt.Color(70, 45, 30);
+    private static final java.awt.Color COLOR_TEXTO_CARTEL = new java.awt.Color(250, 240, 225);
+    private static final java.awt.Color COLOR_PILA_VACIA = new java.awt.Color(235, 225, 205);
+    private static final Dimension TAMANIO_CARTA = new Dimension(150, 225);
+    private static final Font FUENTE_CARTA = new Font("Arial", Font.BOLD, 34);
+    private static final Dimension TAMANIO_BOTON = new Dimension(220, 55);
     private static final Border BORDE_NORMAL = BorderFactory.createLineBorder(java.awt.Color.GRAY, 1);
     private static final Border BORDE_SELECCIONADO = BorderFactory.createLineBorder(java.awt.Color.BLACK, 4);
     private static final int SIN_SELECCION = -1;
+
 
     // Atributos
     private final JFrame frame;
@@ -31,26 +37,49 @@ public class VistaGrafica implements Vista {
     private ControladorTheGame controlador;
     private int cartaSeleccionada = SIN_SELECCION;
     private JButton botonSeleccionado;
+    private final JPanel panelMazo;
 
     // Constructor
     public VistaGrafica() {
         this.frame = new JFrame("The Game");
-        this.frame.setSize(800, 500);
+        URL urlFondo = this.getClass().getResource("/ar/edu/unlu/thegame/recursos/fondo_madera.jpg");
+        if (urlFondo != null) {
+            Image fondo = new ImageIcon(urlFondo).getImage();
+            this.frame.setContentPane(new PanelConFondo(fondo));
+        } else {
+            this.frame.getContentPane().setBackground(COLOR_MESA);
+        }
+        this.frame.setSize(1100, 750);
         this.frame.setLayout(new BorderLayout());
         this.frame.setLocationRelativeTo(null);
 
         this.lblEstado = new JLabel("Bienvenido a The Game", SwingConstants.CENTER);
-        this.panelMesa = new JPanel(new FlowLayout(FlowLayout.CENTER, 40, 40));
+        this.lblEstado.setFont(this.lblEstado.getFont().deriveFont(Font.BOLD, 22f));
+        this.aplicarEstiloCartel(this.lblEstado);
+        this.lblEstado.setBorder(BorderFactory.createEmptyBorder(12, 0, 12, 0));
+        this.panelMesa = new JPanel(new GridBagLayout());
         this.panelMano = new JPanel(new FlowLayout());
         this.btnTerminar = new JButton("Terminar turno");
+        this.aplicarEstiloBoton(this.btnTerminar);
         this.btnTerminar.setEnabled(false);
         this.btnTerminar.addActionListener(e -> this.controlador.terminarTurno());
+        this.panelMazo = new JPanel(new GridBagLayout());
+        this.panelMazo.setBorder(BorderFactory.createEmptyBorder(0, 40, 0, 0));
+        this.frame.add(this.panelMazo, BorderLayout.WEST);
 
         JPanel panelInferior = new JPanel(new BorderLayout());
+        panelInferior.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         panelInferior.add(this.panelMano, BorderLayout.CENTER);
-        JPanel panelBoton = new JPanel(new FlowLayout());
+        JPanel panelBoton = new JPanel(new GridBagLayout());
+        panelBoton.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 30));
         panelBoton.add(this.btnTerminar);
         panelInferior.add(panelBoton, BorderLayout.EAST);
+
+        this.panelMesa.setOpaque(false);
+        this.panelMano.setOpaque(false);
+        this.panelMazo.setOpaque(false);
+        panelInferior.setOpaque(false);
+        panelBoton.setOpaque(false);
 
         this.frame.add(this.lblEstado, BorderLayout.NORTH);
         this.frame.add(this.panelMesa, BorderLayout.CENTER);
@@ -96,12 +125,14 @@ public class VistaGrafica implements Vista {
         Carta topeDesc = this.topeDe(TipoPila.DESCENDENTE);
 
         SwingUtilities.invokeLater(() -> {
-            String turno = miTurno ? "Es TU turno" : "Turno de: " + jugadorActual;
-            this.lblEstado.setText(turno + "  ·  Cartas en el mazo: " + cartasMazo);
+            this.lblEstado.setText(miTurno ? "Es TU turno" : "Turno de: " + jugadorActual);
+
+            this.panelMazo.removeAll();
+            this.panelMazo.add(this.crearMazo(cartasMazo));
 
             this.panelMesa.removeAll();
-            this.panelMesa.add(this.crearBotonPila(TipoPila.ASCENDENTE, topeAsc, "1"));
-            this.panelMesa.add(this.crearBotonPila(TipoPila.DESCENDENTE, topeDesc, "10"));
+            this.panelMesa.add(this.crearPila(TipoPila.ASCENDENTE, topeAsc, "1"));
+            this.panelMesa.add(this.crearPila(TipoPila.DESCENDENTE, topeDesc, "10"));
 
             this.panelMano.removeAll();
             this.cartaSeleccionada = SIN_SELECCION;
@@ -157,6 +188,7 @@ public class VistaGrafica implements Vista {
 
             this.panelMesa.removeAll();
             JButton btnIniciar = new JButton("Iniciar partida");
+            this.aplicarEstiloBoton(btnIniciar);
             btnIniciar.addActionListener(e -> this.controlador.iniciarPartida());
             this.panelMesa.add(btnIniciar);
 
@@ -175,6 +207,8 @@ public class VistaGrafica implements Vista {
         this.controlador.unirse(nombre.trim());
         if (this.controlador.getNombreJugador() == null) {
             SwingUtilities.invokeLater(this::pedirNombre);
+        } else {
+            this.frame.setTitle("The Game - " + this.controlador.getNombreJugador());
         }
     }
 
@@ -200,23 +234,44 @@ public class VistaGrafica implements Vista {
         boton.setBackground(this.colorDePantalla(carta.getColor()));
         boton.setForeground(this.colorDeTexto(carta.getColor()));
         boton.setOpaque(true);
-        boton.setFont(new Font("Arial", Font.BOLD, 18));
-        boton.setPreferredSize(new Dimension(70, 90));
+        boton.setFont(FUENTE_CARTA);
+        boton.setPreferredSize(TAMANIO_CARTA);
         boton.setToolTipText(carta.getNumero() + " " + carta.getColor());
         boton.setBorder(BORDE_NORMAL);
+        boton.setFocusPainted(false);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return boton;
     }
 
-    private JButton crearBotonPila(TipoPila tipo, Carta tope, String base) {
+    private JPanel crearPila(TipoPila tipo, Carta tope, String base) {
         JButton boton;
         if (tope == null) {
-            boton = new JButton(tipo + " [" + base + "]");
+            boton = new JButton(base);
+            boton.setBackground(COLOR_PILA_VACIA);
+            boton.setForeground(java.awt.Color.GRAY);
+            boton.setOpaque(true);
+            boton.setBorder(BorderFactory.createDashedBorder(java.awt.Color.DARK_GRAY, 2, 6, 4, false));
         } else {
-            boton = this.crearBotonCarta(tope, tipo + ": " + tope.getNumero());
+            boton = this.crearBotonCarta(tope, String.valueOf(tope.getNumero()));
         }
-        boton.setPreferredSize(new Dimension(220, 120));
+        boton.setPreferredSize(TAMANIO_CARTA);
+        boton.setFont(FUENTE_CARTA);
         boton.addActionListener(e -> this.jugarEn(tipo));
-        return boton;
+        boton.setFocusPainted(false);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return this.conTitulo(this.tituloDe(tipo), boton);
+    }
+
+    private JPanel crearMazo(int cartasMazo) {
+        JLabel lblMazo = new JLabel(String.valueOf(cartasMazo), SwingConstants.CENTER);
+        lblMazo.setPreferredSize(TAMANIO_CARTA);
+        lblMazo.setOpaque(true);
+        lblMazo.setBackground(new java.awt.Color(60, 60, 60));
+        lblMazo.setForeground(java.awt.Color.WHITE);
+        lblMazo.setFont(FUENTE_CARTA);
+        lblMazo.setBorder(BORDE_NORMAL);
+        lblMazo.setToolTipText("Cartas que quedan en el mazo");
+        return this.conTitulo("MAZO", lblMazo);
     }
 
     private Carta topeDe(TipoPila tipo) {
@@ -241,5 +296,65 @@ public class VistaGrafica implements Vista {
             return;
         }
         this.controlador.jugarCarta(this.cartaSeleccionada + 1, tipo);
+    }
+
+    private JPanel conTitulo(String titulo, JComponent componente) {
+        JPanel panel = new JPanel(new BorderLayout(0, 5));
+        JLabel lblTitulo = new JLabel(titulo, SwingConstants.CENTER);
+        lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 16f));
+        this.aplicarEstiloCartel(lblTitulo);
+        panel.add(this.sinEstirar(lblTitulo), BorderLayout.NORTH);
+        panel.add(this.sinEstirar(componente), BorderLayout.CENTER);
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
+        panel.setOpaque(false);
+        return panel;
+    }
+
+    private String tituloDe(TipoPila tipo) {
+        return switch (tipo) {
+            case ASCENDENTE -> "ASCENDENTE ▲";
+            case DESCENDENTE -> "DESCENDENTE ▼";
+        };
+    }
+
+    private void aplicarEstiloBoton(JButton boton) {
+        boton.setPreferredSize(TAMANIO_BOTON);
+        boton.setFont(boton.getFont().deriveFont(Font.BOLD, 18f));
+        boton.setBackground(COLOR_CARTEL);
+        boton.setForeground(COLOR_TEXTO_CARTEL);
+        boton.setOpaque(true);
+        boton.setBorder(BorderFactory.createLineBorder(COLOR_TEXTO_CARTEL, 2));
+        boton.setFocusPainted(false);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
+    private void aplicarEstiloCartel(JLabel label) {
+        label.setOpaque(true);
+        label.setBackground(COLOR_CARTEL);
+        label.setForeground(COLOR_TEXTO_CARTEL);
+        label.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+    }
+
+    private JPanel sinEstirar(JComponent componente) {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        panel.setOpaque(false);
+        panel.add(componente);
+        return panel;
+    }
+
+    private static class PanelConFondo extends JPanel {
+
+        private final Image imagen;
+
+        PanelConFondo(Image imagen) {
+            super(new BorderLayout());
+            this.imagen = imagen;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            g.drawImage(this.imagen, 0, 0, this.getWidth(), this.getHeight(), this);
+        }
     }
 }

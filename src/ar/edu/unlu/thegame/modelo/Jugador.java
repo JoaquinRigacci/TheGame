@@ -18,7 +18,7 @@ public class Jugador implements Serializable {
     // Constructor
     public Jugador(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
-            throw new IllegalArgumentException("El nombre no puede ser nulo.");
+            throw new IllegalArgumentException("El nombre no puede ser nulo ni estar vacío.");
         }
         this.nombre = nombre;
         this.mano = new ArrayList<>();
@@ -34,7 +34,7 @@ public class Jugador implements Serializable {
             throw new IllegalArgumentException("La carta no puede ser nula.");
         }
         if (this.cantidadCartas() >= MAXIMO_CARTAS_EN_MANO) {
-            throw new IllegalStateException("No se puede recibir la carta, la mano esta llena.");
+            throw new IllegalStateException("No se puede recibir la carta, la mano está llena.");
         }
         this.mano.add(carta);
     }
@@ -64,7 +64,7 @@ public class Jugador implements Serializable {
     }
 
     public boolean tieneCartas() {
-        return this.mano.size() > 0;
+        return !this.mano.isEmpty();
     }
 
     public int cantidadCartas() {

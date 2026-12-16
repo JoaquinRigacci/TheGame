@@ -23,7 +23,7 @@ public class Carta implements Serializable {
         this.color = color;
     }
 
-    // Getter
+    // Getters
     public int getNumero() {
         return this.numero;
     }

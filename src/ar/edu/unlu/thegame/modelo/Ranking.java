@@ -9,7 +9,7 @@ import java.util.List;
 public class Ranking {
 
     // Constantes
-    private static final int MAXIMO_RESULTADO = 5;
+    private static final int MAXIMOS_RESULTADOS = 5;
     private static final String ARCHIVO = "ranking.dat";
 
     // Atributos
@@ -28,8 +28,9 @@ public class Ranking {
             throw new IllegalArgumentException("El resultado no puede ser nulo.");
         }
         this.resultados.add(resultado);
-        this.resultados.sort(Comparator.comparingInt(ResultadoPartida::getPuntaje).thenComparingInt(ResultadoPartida::getTurnos));
-        while (this.resultados.size() > MAXIMO_RESULTADO) {
+        this.resultados.sort(Comparator.comparingInt(ResultadoPartida::getPuntaje)
+                        .thenComparingInt(ResultadoPartida::getTurnos));
+        while (this.resultados.size() > MAXIMOS_RESULTADOS) {
             this.resultados.removeLast();
         }
         this.guardar();

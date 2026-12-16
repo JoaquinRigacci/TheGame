@@ -19,9 +19,9 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     private List<Jugador> jugadores;
     private int indiceJugadorActual;
     private Turno turnoActual;
+    private int turnosJugados;
     private boolean partidaEnCurso;
     private final Ranking ranking;
-    private int turnosJugados;
     private final Serializador serializadorPartida;
 
     // Constructor
@@ -167,6 +167,8 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
         return this.ranking.getMejores();
     }
 
+
+    // Persistencia
     @Override
     public void guardarPartida() throws RemoteException {
         this.validarPartidaEnCurso();

@@ -6,11 +6,11 @@ import ar.edu.unlu.thegame.modelo.ResultadoPartida;
 import ar.edu.unlu.thegame.modelo.TipoPila;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.List;
 public class VistaConsolaFX implements Vista {
 
     // Constante
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm");
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     // Atributos
     private final Stage stage;
@@ -29,11 +29,11 @@ public class VistaConsolaFX implements Vista {
     // Constructor
     public VistaConsolaFX() {
         this.salida = new TextArea();
-        this.salida.setEditable(false);  // no se puede editar
-        this.salida.setFont(Font.font("Consolas", 14));  // usa una fuente monoespaciada
+        this.salida.setEditable(false);
+        this.salida.setFont(Font.font("Consolas", 14));
 
         this.entrada = new TextField();
-        this.entrada.setPromptText("Escribí un comando y apretá Enter");  // texto de ayuda
+        this.entrada.setPromptText("Escribí un comando y apretá Enter");
 
         BorderPane panel = new BorderPane();
         panel.setCenter(this.salida);
@@ -43,7 +43,7 @@ public class VistaConsolaFX implements Vista {
         this.stage.setScene(new Scene(panel, 700, 500));
         this.stage.setTitle("The Game - Consola");
 
-        this.entrada.setOnAction(e -> this.procesarEntrada()); // e -> ... es una lambda: equivale a una clase anónima que implementa EventHandler
+        this.entrada.setOnAction(e -> this.procesarEntrada());
         this.stage.setOnCloseRequest(e -> this.controlador.salir());
     }
 

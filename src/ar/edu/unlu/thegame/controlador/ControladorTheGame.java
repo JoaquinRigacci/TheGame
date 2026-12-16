@@ -120,7 +120,6 @@ public class ControladorTheGame implements IControladorRemoto {
         System.exit(0);
     }
 
-
     // Getters para la vista
     public String getNombreJugadorActual() {
         try {

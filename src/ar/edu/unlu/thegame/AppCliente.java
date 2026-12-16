@@ -1,6 +1,7 @@
 package ar.edu.unlu.thegame;
 
 import ar.edu.unlu.rmimvc.RMIMVCException;
+import ar.edu.unlu.rmimvc.Util;
 import ar.edu.unlu.rmimvc.cliente.Cliente;
 import ar.edu.unlu.thegame.controlador.ControladorTheGame;
 import ar.edu.unlu.thegame.vista.Vista;
@@ -9,14 +10,13 @@ import ar.edu.unlu.thegame.vista.VistaGrafica;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.TextInputDialog;
 import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
-import java.util.Optional;
-import ar.edu.unlu.rmimvc.Util;
-import javafx.scene.control.ChoiceDialog;
 import java.util.List;
+import java.util.Optional;
 
 public class AppCliente extends Application {
 
@@ -31,7 +31,6 @@ public class AppCliente extends Application {
             Platform.exit();
             return;
         }
-
 
         Optional<String> puerto = this.preguntar("Puerto de este cliente (uno distinto para cada jugador)", "9001");
         if (puerto.isEmpty()) {

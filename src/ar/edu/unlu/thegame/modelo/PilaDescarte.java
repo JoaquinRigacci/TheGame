@@ -1,9 +1,13 @@
 package ar.edu.unlu.thegame.modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PilaDescarte {
+public class PilaDescarte implements Serializable {
+
+    // Constante
+    private static final long serialVersionUID = 1L;
 
     // Atributos
     private final TipoPila tipo;

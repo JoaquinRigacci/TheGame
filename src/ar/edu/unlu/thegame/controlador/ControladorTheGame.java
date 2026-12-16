@@ -177,6 +177,24 @@ public class ControladorTheGame implements IControladorRemoto {
         }
     }
 
+    public int getPuntaje() {
+        try {
+            return this.juego.getPuntaje();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return 0;
+        }
+    }
+
+    public List<ResultadoPartida> getRanking() {
+        try {
+            return this.juego.getRanking();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return new ArrayList<>();
+        }
+    }
+
     // Método privado
     private void manejarErrorDeRed(RemoteException e) {
         e.printStackTrace();

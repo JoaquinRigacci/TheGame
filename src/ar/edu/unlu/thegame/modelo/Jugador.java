@@ -1,15 +1,19 @@
 package ar.edu.unlu.thegame.modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Jugador {
+public class Jugador implements Serializable {
+
+    // Constantes
+    private static final long serialVersionUID = 1L;
+    public static final int MAXIMO_CARTAS_EN_MANO = 2;
 
     // Atributos
     private final String nombre;
     private final List<Carta> mano;
-    public static final int MAXIMO_CARTAS_EN_MANO = 2;
 
     // Constructor
     public Jugador(String nombre) {

@@ -18,6 +18,8 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     private int indiceJugadorActual;
     private Turno turnoActual;
     private boolean partidaEnCurso;
+    private final Ranking ranking;
+    private int turnosJugados;
 
     // Constructor
     public JuegoTheGame() {
@@ -31,6 +33,8 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
         this.jugadores = new ArrayList<>();
         this.indiceJugadorActual = 0;
         this.partidaEnCurso = false;
+        this.ranking = new Ranking();
+        this.turnosJugados = 0;
     }
 
     // Lógica del juego
@@ -62,6 +66,7 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
             this.reponerMano(jugador);
         }
         this.turnoActual = new Turno(this.jugadorActual());
+        this.turnosJugados = 1;
         this.partidaEnCurso = true;
         this.notificarObservadores(EventoJuego.PARTIDA_INICIADA);
         if (this.esDerrota()) {
@@ -88,6 +93,7 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
         this.reponerMano(this.turnoActual.getJugador());
         this.avanzarTurno();
         this.turnoActual = new Turno(this.jugadorActual());
+        this.turnosJugados++;
         this.notificarObservadores(EventoJuego.CAMBIO_TURNO);
         if (this.esDerrota()) {
             this.terminarPartida(EventoJuego.DERROTA);
@@ -137,6 +143,20 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     @Override
     public int cantidadCartasMazo() throws RemoteException {
         return this.mazo.cantidadCartas();
+    }
+
+    @Override
+    public int getPuntaje() throws RemoteException {
+        int total = this.mazo.cantidadCartas();
+        for (Jugador jugador : this.jugadores) {
+            total += jugador.cantidadCartas();
+        }
+        return total;
+    }
+
+    @Override
+    public List<ResultadoPartida> getRanking() throws RemoteException {
+        return this.ranking.getMejores();
     }
 
 
@@ -194,6 +214,8 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
 
     private void terminarPartida(EventoJuego evento) throws RemoteException {
         this.partidaEnCurso = false;
+        String nombres = String.join(", ", this.getNombresJugadores());
+        this.ranking.agregar(new ResultadoPartida(nombres, this.getPuntaje(), this.turnosJugados));
         this.notificarObservadores(evento);
     }
 

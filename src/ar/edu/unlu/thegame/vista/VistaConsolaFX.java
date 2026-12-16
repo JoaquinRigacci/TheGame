@@ -2,6 +2,7 @@ package ar.edu.unlu.thegame.vista;
 
 import ar.edu.unlu.thegame.controlador.ControladorTheGame;
 import ar.edu.unlu.thegame.modelo.Carta;
+import ar.edu.unlu.thegame.modelo.ResultadoPartida;
 import ar.edu.unlu.thegame.modelo.TipoPila;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -11,9 +12,13 @@ import javafx.stage.Stage;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class VistaConsolaFX implements Vista {
+
+    // Constante
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm");
 
     // Atributos
     private final Stage stage;
@@ -82,7 +87,7 @@ public class VistaConsolaFX implements Vista {
 
         if (this.controlador.esMiTurno()) {
             this.escribir(">> Es tu turno. Jugá una o dos cartas y después escribí 'terminar'.");
-        } else {
+        } else if (this.controlador.estaEnCurso()) {
             this.escribir("Esperá tu turno.");
         }
     }
@@ -96,12 +101,14 @@ public class VistaConsolaFX implements Vista {
     public void mostrarVictoria() {
         this.escribir("");
         this.escribir("¡GANARON! Jugaron todas las cartas del mazo.");
+        this.mostrarPuntajeYRanking();
     }
 
     @Override
     public void mostrarDerrota() {
         this.escribir("");
         this.escribir("PERDIERON. " + this.controlador.getNombreJugadorActual() + " no tiene ninguna carta que pueda jugar.");
+        this.mostrarPuntajeYRanking();
     }
 
     @Override
@@ -192,6 +199,27 @@ public class VistaConsolaFX implements Vista {
             this.escribir(tipo + ": [" + base + "]");
         } else {
             this.escribir(tipo + ": " + this.formatearCarta(this.controlador.getTopePila(tipo)));
+        }
+    }
+
+    private String formatearResultado(ResultadoPartida r) {
+        String resultado = r.esVictoria() ? "Victoria" : r.getPuntaje() + " cartas sin jugar";
+        return resultado + " · " + r.getTurnos() + " turnos · " + r.getJugadores()
+                + " · " + r.getFecha().format(FORMATO_FECHA);
+    }
+
+    private void mostrarPuntajeYRanking() {
+        this.escribir("Puntaje: " + this.controlador.getPuntaje() + " cartas sin jugar.");
+        this.escribir("");
+        this.escribir("TOP 5");
+
+        List<ResultadoPartida> ranking = this.controlador.getRanking();
+        if (ranking.isEmpty()) {
+            this.escribir("  (todavía no hay partidas)");
+            return;
+        }
+        for (int i = 0; i < ranking.size(); i++) {
+            this.escribir("  " + (i + 1) + ") " + this.formatearResultado(ranking.get(i)));
         }
     }
 }

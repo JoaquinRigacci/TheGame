@@ -1,10 +1,14 @@
 package ar.edu.unlu.thegame.modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Mazo {
+public class Mazo implements Serializable {
+
+    // Constante
+    private static final long serialVersionUID = 1L;
 
     // Atributo
     private final List<Carta> cartas;

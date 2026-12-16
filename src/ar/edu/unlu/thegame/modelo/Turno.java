@@ -1,8 +1,11 @@
 package ar.edu.unlu.thegame.modelo;
 
-public class Turno {
+import java.io.Serializable;
+
+public class Turno implements Serializable {
 
     // Constantes
+    private static final long serialVersionUID = 1L;
     public static final int MINIMO_CARTAS_POR_TURNO = 1;
     public static final int MAXIMO_CARTAS_POR_TURNO = 2;
 

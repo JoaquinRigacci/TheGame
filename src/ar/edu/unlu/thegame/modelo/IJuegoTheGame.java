@@ -18,4 +18,6 @@ public interface IJuegoTheGame extends IObservableRemoto {
     boolean estaVaciaLaPila(TipoPila tipo) throws RemoteException;
     Carta getTopePila(TipoPila tipo) throws RemoteException;
     int cantidadCartasMazo() throws RemoteException;
+    int getPuntaje() throws RemoteException;
+    List<ResultadoPartida> getRanking() throws RemoteException;
 }

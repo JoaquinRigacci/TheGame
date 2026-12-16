@@ -2,6 +2,7 @@ package ar.edu.unlu.thegame.vista;
 
 import ar.edu.unlu.thegame.controlador.ControladorTheGame;
 import ar.edu.unlu.thegame.modelo.Carta;
+import ar.edu.unlu.thegame.modelo.ResultadoPartida;
 import ar.edu.unlu.thegame.modelo.TipoPila;
 
 import javax.swing.*;
@@ -10,12 +11,14 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.net.URL;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import ar.edu.unlu.thegame.modelo.Color;
 
 public class VistaGrafica implements Vista {
 
     // Constantes
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final java.awt.Color COLOR_MESA = new java.awt.Color(205, 170, 125);
     private static final java.awt.Color COLOR_CARTEL = new java.awt.Color(70, 45, 30);
     private static final java.awt.Color COLOR_TEXTO_CARTEL = new java.awt.Color(250, 240, 225);
@@ -61,7 +64,7 @@ public class VistaGrafica implements Vista {
         this.panelMano = new JPanel(new FlowLayout());
         this.btnTerminar = new JButton("Terminar turno");
         this.aplicarEstiloBoton(this.btnTerminar);
-        this.btnTerminar.setEnabled(false);
+        this.btnTerminar.setVisible(false);
         this.btnTerminar.addActionListener(e -> this.controlador.terminarTurno());
         this.panelMazo = new JPanel(new GridBagLayout());
         this.panelMazo.setBorder(BorderFactory.createEmptyBorder(0, 40, 0, 0));
@@ -145,6 +148,7 @@ public class VistaGrafica implements Vista {
                 this.panelMano.add(boton);
             }
 
+            this.btnTerminar.setVisible(true);
             this.btnTerminar.setEnabled(miTurno);
 
             this.frame.revalidate();
@@ -160,24 +164,13 @@ public class VistaGrafica implements Vista {
 
     @Override
     public void mostrarVictoria() {
-        SwingUtilities.invokeLater(() -> {
-            this.lblEstado.setText("Partida terminada · ¡GANARON!");
-            this.btnTerminar.setEnabled(false);
-            JOptionPane.showMessageDialog(this.frame, "¡GANARON! Jugaron todas las cartas del mazo.",
-                    "Victoria", JOptionPane.INFORMATION_MESSAGE);
-        });
+        this.mostrarFinDePartida("¡GANARON!", "Jugaron todas las cartas del mazo.");
     }
 
     @Override
     public void mostrarDerrota() {
         String jugadorActual = this.controlador.getNombreJugadorActual();
-        SwingUtilities.invokeLater(() -> {
-            this.lblEstado.setText("Partida terminada · Perdieron");
-            this.btnTerminar.setEnabled(false);
-            JOptionPane.showMessageDialog(this.frame,
-                    "PERDIERON. " + jugadorActual + " no tiene ninguna carta que pueda jugar.",
-                    "Derrota", JOptionPane.WARNING_MESSAGE);
-        });
+        this.mostrarFinDePartida("PERDIERON", jugadorActual + " no tiene ninguna carta que pueda jugar.");
     }
 
     @Override
@@ -340,6 +333,63 @@ public class VistaGrafica implements Vista {
         panel.setOpaque(false);
         panel.add(componente);
         return panel;
+    }
+
+    private String formatearResultado(ResultadoPartida r) {
+        String resultado = r.esVictoria() ? "Victoria" : r.getPuntaje() + " cartas sin jugar";
+        return resultado + " · " + r.getTurnos() + " turnos · " + r.getJugadores()
+                + " · " + r.getFecha().format(FORMATO_FECHA);
+    }
+
+    private JLabel crearCartel(String texto, float tamanio) {
+        JLabel label = new JLabel(texto, SwingConstants.CENTER);
+        label.setFont(label.getFont().deriveFont(Font.BOLD, tamanio));
+        this.aplicarEstiloCartel(label);
+        return label;
+    }
+
+    private void mostrarFinDePartida(String titulo, String motivo) {
+        int puntaje = this.controlador.getPuntaje();
+        List<ResultadoPartida> ranking = this.controlador.getRanking();
+
+        SwingUtilities.invokeLater(() -> {
+            this.lblEstado.setText("Partida terminada");
+            this.btnTerminar.setVisible(false);
+            this.panelMazo.setVisible(false);
+            this.panelMano.removeAll();
+
+            JPanel resumen = new JPanel(new GridLayout(0, 1, 0, 8));
+            resumen.setOpaque(false);
+            resumen.add(this.crearCartel(titulo, 32f));
+            resumen.add(this.crearCartel(motivo, 16f));
+            resumen.add(this.crearCartel("Puntaje: " + puntaje + " cartas sin jugar", 18f));
+
+            JPanel top = new JPanel(new GridLayout(0, 1));
+            top.setOpaque(false);
+            JLabel lblTop = this.crearCartel("TOP 5", 18f);
+            lblTop.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 2, 0, COLOR_TEXTO_CARTEL),
+                    BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+            top.add(lblTop);
+            for (int i = 0; i < ranking.size(); i++) {
+                top.add(this.crearCartel((i + 1) + ") " + this.formatearResultado(ranking.get(i)), 14f));
+            }
+
+            JButton btnSalir = new JButton("Salir");
+            this.aplicarEstiloBoton(btnSalir);
+            btnSalir.addActionListener(e -> this.controlador.salir());
+
+            JPanel pantalla = new JPanel(new BorderLayout(0, 15));
+            pantalla.setOpaque(false);
+            pantalla.add(resumen, BorderLayout.NORTH);
+            pantalla.add(top, BorderLayout.CENTER);
+            pantalla.add(this.sinEstirar(btnSalir), BorderLayout.SOUTH);
+
+            this.panelMesa.removeAll();
+            this.panelMesa.add(pantalla);
+            this.frame.revalidate();
+            this.frame.repaint();
+        });
     }
 
     private static class PanelConFondo extends JPanel {

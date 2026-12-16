@@ -8,7 +8,16 @@ import ar.edu.unlu.thegame.modelo.TipoPila;
 
 import javax.swing.*;
 import javax.swing.border.Border;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.awt.Graphics;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
@@ -437,11 +446,21 @@ public class VistaGrafica implements Vista {
         return label;
     }
 
-    private JLabel crearTitulo() {
-        JLabel titulo = this.crearCartel("THE GAME", 0f);
+    private JPanel crearTitulo() {
+        JLabel titulo = new JLabel("THE GAME", SwingConstants.CENTER);
         titulo.setFont(FUENTE_BASE.deriveFont(110f));
-        titulo.setBorder(BorderFactory.createEmptyBorder(10, 50, 10, 50));
-        return titulo;
+        titulo.setForeground(COLOR_TEXTO_CARTEL);
+
+        JLabel subtitulo = new JLabel("(Quick and Easy)", SwingConstants.CENTER);
+        subtitulo.setFont(FUENTE_BASE.deriveFont(36f));
+        subtitulo.setForeground(COLOR_TEXTO_CARTEL);
+
+        JPanel cartel = new JPanel(new BorderLayout());
+        cartel.setBackground(COLOR_CARTEL);
+        cartel.setBorder(BorderFactory.createEmptyBorder(10, 50, 15, 50));
+        cartel.add(titulo, BorderLayout.CENTER);
+        cartel.add(subtitulo, BorderLayout.SOUTH);
+        return cartel;
     }
 
     private JPanel conTitulo(String titulo, JComponent componente) {

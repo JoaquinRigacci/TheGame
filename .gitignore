@@ -28,3 +28,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Datos generados por el juego ###
+ranking.dat
+partida.dat

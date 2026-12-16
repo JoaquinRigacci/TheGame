@@ -2,7 +2,7 @@
 
 Trabajo Práctico Integrador de **Programación Orientada a Objetos (11076)**, Universidad Nacional de Luján.
 
-Alumno: _Joaquin_ Rigacci
+Alumno: Joaquin Rigacci
 
 Implementación en Java del juego de cartas cooperativo *The Game (Quick and Easy)*, para jugar en red de 2 a 5 jugadores. Usa el patrón MVC con Observer, RMI (librería `rmi-mvc` de la cátedra) y dos interfaces sobre el mismo modelo: una gráfica (Swing) y una de consola (JavaFX).
 

@@ -45,7 +45,7 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     // Lógica del juego
     @Override
     public void agregarJugador(String nombre) throws RemoteException {
-        if (this.partidaEnCurso) {
+        if (this.partidaEnCurso || this.turnoActual != null) {
             throw new IllegalStateException("La partida ya empezó.");
         }
         if (this.jugadores.size() >= MAXIMO_JUGADORES) {
@@ -63,6 +63,9 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     public void iniciarPartida() throws RemoteException {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya está en curso.");
+        }
+        if (this.turnoActual != null) {
+            throw new IllegalStateException("La partida ya terminó. Para jugar otra, reiniciá el servidor.");
         }
         if (this.jugadores.size() < MINIMO_JUGADORES) {
             throw new IllegalStateException("Se necesitan al menos " + MINIMO_JUGADORES + " jugadores.");

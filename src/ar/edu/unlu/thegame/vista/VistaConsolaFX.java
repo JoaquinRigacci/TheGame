@@ -114,7 +114,12 @@ public class VistaConsolaFX implements Vista {
     @Override
     public void mostrarSalaDeEspera() {
         this.escribir("Jugadores en sala: " + this.controlador.getNombresJugadores());
-        this.escribir("Cuando estén todos, escribí 'iniciar'.");
+        this.escribir("Cuando estén todos, escribí 'iniciar' (o 'cargar' para continuar una partida guardada).");
+    }
+
+    @Override
+    public void mostrarMensaje(String mensaje) {
+        this.escribir(mensaje);
     }
 
     // Métodos privados
@@ -151,6 +156,8 @@ public class VistaConsolaFX implements Vista {
             case "iniciar" -> this.controlador.iniciarPartida();
             case "jugar" -> this.procesarJugar(partes);
             case "terminar" -> this.controlador.terminarTurno();
+            case "guardar" -> this.controlador.guardarPartida();
+            case "cargar" -> this.controlador.cargarPartida();
             default -> this.mostrarError("Comando desconocido. Escribí 'ayuda' para ver los comandos.");
         }
     }
@@ -187,6 +194,8 @@ public class VistaConsolaFX implements Vista {
         this.escribir("  iniciar              → empieza la partida (cuando estén todos)");
         this.escribir("  jugar <carta> <pila> → juega tu carta en la pila asc o desc. Ej: jugar 2 asc");
         this.escribir("  terminar             → termina tu turno");
+        this.escribir("  guardar              → guarda la partida para continuarla después");
+        this.escribir("  cargar               → continúa la partida guardada (desde la sala, con los mismos jugadores)");
         this.escribir("  ayuda                → muestra esta lista");
     }
 

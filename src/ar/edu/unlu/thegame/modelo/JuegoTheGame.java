@@ -1,6 +1,7 @@
 package ar.edu.unlu.thegame.modelo;
 
 import ar.edu.unlu.rmimvc.observer.ObservableRemoto;
+import ar.edu.unlu.thegame.servicios.Serializador;
 
 import java.rmi.RemoteException;
 import java.util.*;
@@ -10,16 +11,18 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     // Constantes
     public static final int MINIMO_JUGADORES = 2;
     public static final int MAXIMO_JUGADORES = 5;
+    private static final String ARCHIVO_PARTIDA = "partida.dat";
 
     // Atributos
-    private final Mazo mazo;
-    private final Map<TipoPila, PilaDescarte> pilas;
-    private final List<Jugador> jugadores;
+    private Mazo mazo;
+    private Map<TipoPila, PilaDescarte> pilas;
+    private List<Jugador> jugadores;
     private int indiceJugadorActual;
     private Turno turnoActual;
     private boolean partidaEnCurso;
     private final Ranking ranking;
     private int turnosJugados;
+    private final Serializador serializadorPartida;
 
     // Constructor
     public JuegoTheGame() {
@@ -35,6 +38,8 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
         this.partidaEnCurso = false;
         this.ranking = new Ranking();
         this.turnosJugados = 0;
+
+        this.serializadorPartida = new Serializador(ARCHIVO_PARTIDA);
     }
 
     // Lógica del juego
@@ -159,6 +164,39 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
         return this.ranking.getMejores();
     }
 
+    @Override
+    public void guardarPartida() throws RemoteException {
+        this.validarPartidaEnCurso();
+        EstadoPartida estado = new EstadoPartida(this.mazo, this.pilas, this.jugadores,
+                this.indiceJugadorActual, this.turnoActual, this.turnosJugados);
+        if (!this.serializadorPartida.writeOneObject(estado)) {
+            throw new IllegalStateException("No se pudo guardar la partida.");
+        }
+    }
+
+    @Override
+    public void cargarPartida() throws RemoteException {
+        if (this.partidaEnCurso) {
+            throw new IllegalStateException("No se puede cargar una partida mientras hay otra en curso.");
+        }
+        EstadoPartida estado = (EstadoPartida) this.serializadorPartida.readFirstObject();
+        if (estado == null) {
+            throw new IllegalStateException("No hay ninguna partida guardada.");
+        }
+        if (!this.sonLosMismosJugadores(estado.getNombresJugadores())) {
+            throw new IllegalStateException("Para continuar la partida guardada tienen que estar los mismos jugadores: "
+                    + String.join(", ", estado.getNombresJugadores()) + ".");
+        }
+        this.mazo = estado.getMazo();
+        this.pilas = estado.getPilas();
+        this.jugadores = estado.getJugadores();
+        this.indiceJugadorActual = estado.getIndiceJugadorActual();
+        this.turnoActual = estado.getTurnoActual();
+        this.turnosJugados = estado.getTurnosJugados();
+        this.partidaEnCurso = true;
+        this.notificarObservadores(EventoJuego.PARTIDA_INICIADA);
+    }
+
 
     // Métodos privados
     private Jugador jugadorActual() {
@@ -241,5 +279,9 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
         if (!this.esTurnoDe(nombre)) {
             throw new IllegalStateException("No es tu turno.");
         }
+    }
+
+    private boolean sonLosMismosJugadores(List<String> nombresGuardados) throws RemoteException {
+        return new HashSet<>(nombresGuardados).equals(new HashSet<>(this.getNombresJugadores()));
     }
 }

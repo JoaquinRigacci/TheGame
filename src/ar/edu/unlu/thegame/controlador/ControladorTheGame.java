@@ -90,6 +90,27 @@ public class ControladorTheGame implements IControladorRemoto {
         }
     }
 
+    public void guardarPartida() {
+        try {
+            this.juego.guardarPartida();
+            this.vista.mostrarMensaje("Partida guardada.");
+        } catch (IllegalStateException e) {
+            this.vista.mostrarError(e.getMessage());
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+        }
+    }
+
+    public void cargarPartida() {
+        try {
+            this.juego.cargarPartida();
+        } catch (IllegalStateException e) {
+            this.vista.mostrarError(e.getMessage());
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+        }
+    }
+
     public void salir() {
         try {
             this.juego.removerObservador(this);

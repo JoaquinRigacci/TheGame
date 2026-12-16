@@ -32,6 +32,7 @@ public class AppCliente extends Application {
             return;
         }
 
+
         Optional<String> puerto = this.preguntar("Puerto de este cliente (uno distinto para cada jugador)", "9001");
         if (puerto.isEmpty()) {
             Platform.exit();

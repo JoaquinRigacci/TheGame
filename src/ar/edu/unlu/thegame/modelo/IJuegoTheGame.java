@@ -20,4 +20,6 @@ public interface IJuegoTheGame extends IObservableRemoto {
     int cantidadCartasMazo() throws RemoteException;
     int getPuntaje() throws RemoteException;
     List<ResultadoPartida> getRanking() throws RemoteException;
+    void guardarPartida() throws RemoteException;
+    void cargarPartida() throws RemoteException;
 }

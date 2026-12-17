@@ -148,3 +148,6 @@ El servidor crea estos archivos en su directorio de trabajo (en IntelliJ, la ra√
 | `partida.dat` | Partida guardada |
 
 Se pueden borrar para empezar de cero.
+
+## Diagrama UML
+El diagrama de clases est√° en `docs/UML_TheGame.pdf`.

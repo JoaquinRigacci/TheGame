@@ -13,7 +13,7 @@ Implementación en Java del juego de cartas cooperativo *The Game (Quick and Eas
 | Requisito | Versión |
 |---|---|
 | JDK | 21 o superior (desarrollado con JDK 26) |
-| JavaFX SDK | Desarrollado con 27.0.1.1 (se descarga de https://gluonhq.com/products/javafx/) |
+| JavaFX SDK | Desarrollado con 27.0.1.1|
 | Librería RMI-MVC | Incluida en `lib/LibreriaRMIMVC.jar` |
 | IDE | Desarrollado con IntelliJ IDEA |
 

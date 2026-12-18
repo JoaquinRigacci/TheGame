@@ -74,6 +74,7 @@ public class VistaConsolaFX implements Vista {
         this.mostrarPila(TipoPila.ASCENDENTE, "1");
         this.mostrarPila(TipoPila.DESCENDENTE, "10");
         this.escribir("Cartas en el mazo: " + this.controlador.cantidadCartasMazo());
+        this.escribir("Turno: " + this.controlador.getTurnosJugados());
         this.escribir("Turno de: " + this.controlador.getNombreJugadorActual());
         this.escribir("Tu mano (" + this.controlador.getNombreJugador() + "):");
         List<Carta> mano = this.controlador.getMiMano();

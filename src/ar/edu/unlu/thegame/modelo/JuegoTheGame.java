@@ -60,6 +60,15 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     }
 
     @Override
+    public void quitarJugador(String nombre) throws RemoteException {
+        if (this.partidaEnCurso || this.turnoActual != null) {
+            throw new IllegalStateException("La partida ya empezó.");
+        }
+        this.jugadores.remove(this.buscarJugador(nombre));
+        this.notificarObservadores(EventoJuego.JUGADOR_SALIO);
+    }
+
+    @Override
     public void iniciarPartida() throws RemoteException {
         if (this.partidaEnCurso) {
             throw new IllegalStateException("La partida ya está en curso.");
@@ -134,6 +143,11 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     }
 
     @Override
+    public int getCantidadCartasDe(String nombre) throws RemoteException {
+        return this.buscarJugador(nombre).cantidadCartas();
+    }
+
+    @Override
     public boolean esTurnoDe(String nombre) throws RemoteException {
         return this.partidaEnCurso && this.turnoActual.getJugador() == this.buscarJugador(nombre);
     }
@@ -151,6 +165,11 @@ public class JuegoTheGame extends ObservableRemoto implements IJuegoTheGame {
     @Override
     public int cantidadCartasMazo() throws RemoteException {
         return this.mazo.cantidadCartas();
+    }
+
+    @Override
+    public int getTurnosJugados() throws RemoteException {
+        return this.turnosJugados;
     }
 
     @Override

@@ -39,7 +39,7 @@ public class ControladorTheGame implements IControladorRemoto {
     public void actualizar(IObservableRemoto modelo, Object cambio) throws RemoteException {
         EventoJuego evento = (EventoJuego) cambio;
         switch (evento) {
-            case JUGADOR_UNIDO -> this.vista.mostrarSalaDeEspera();
+            case JUGADOR_UNIDO, JUGADOR_SALIO -> this.vista.mostrarSalaDeEspera();
             case PARTIDA_INICIADA, CARTA_JUGADA, CAMBIO_TURNO -> this.vista.mostrarEstado();
             case VICTORIA -> this.vista.mostrarVictoria();
             case DERROTA -> {
@@ -111,6 +111,20 @@ public class ControladorTheGame implements IControladorRemoto {
         }
     }
 
+    public void salirDeLaSala() {
+        try {
+            if (this.nombreJugador != null) {
+                this.juego.quitarJugador(this.nombreJugador);
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            this.vista.mostrarError(e.getMessage());
+            return;
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+        }
+        this.salir();
+    }
+
     public void salir() {
         try {
             this.juego.removerObservador(this);
@@ -157,6 +171,15 @@ public class ControladorTheGame implements IControladorRemoto {
         }
     }
 
+    public int getTurnosJugados() {
+        try {
+            return this.juego.getTurnosJugados();
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return 0;
+        }
+    }
+
     public boolean estaEnCurso() {
         try {
             return this.juego.estaEnCurso();
@@ -176,6 +199,15 @@ public class ControladorTheGame implements IControladorRemoto {
         } catch (RemoteException e) {
             this.manejarErrorDeRed(e);
             return new ArrayList<>();
+        }
+    }
+
+    public int getCantidadCartasDe(String nombre) {
+        try {
+            return this.juego.getCantidadCartasDe(nombre);
+        } catch (RemoteException e) {
+            this.manejarErrorDeRed(e);
+            return 0;
         }
     }
 
